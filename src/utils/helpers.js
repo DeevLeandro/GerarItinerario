@@ -18,194 +18,341 @@ export const fmtDateTime = (date, time) => {
 };
 
 // ── FUSOS HORÁRIOS ────────────────────────────────────────────────────────────
-// Mapeamento IATA → IANA timezone (principais aeroportos do mundo)
+// Mapeamento IATA → IANA timezone (aeroportos mais usados do mundo).
+// Aeroporto que não estiver aqui: o usuário escolhe o fuso manualmente no select.
 export const AIRPORT_TIMEZONES = {
-  // Brasil
+  // ── Brasil ──
   GRU: 'America/Sao_Paulo', CGH: 'America/Sao_Paulo', VCP: 'America/Sao_Paulo',
-  GIG: 'America/Sao_Paulo', SDU: 'America/Sao_Paulo',
-  BSB: 'America/Sao_Paulo', CNF: 'America/Sao_Paulo', SSA: 'America/Bahia',
-  FOR: 'America/Fortaleza', REC: 'America/Recife',
-  MAO: 'America/Manaus', BEL: 'America/Belem',
-  CWB: 'America/Sao_Paulo', POA: 'America/Sao_Paulo',
-  FLN: 'America/Sao_Paulo', NVT: 'America/Sao_Paulo', XAP: 'America/Sao_Paulo',
-  PMW: 'America/Araguaina', CGB: 'America/Cuiaba',
-  // EUA
+  GIG: 'America/Sao_Paulo', SDU: 'America/Sao_Paulo', BSB: 'America/Sao_Paulo',
+  CNF: 'America/Sao_Paulo', PLU: 'America/Sao_Paulo', CWB: 'America/Sao_Paulo',
+  POA: 'America/Sao_Paulo', FLN: 'America/Sao_Paulo', NVT: 'America/Sao_Paulo',
+  XAP: 'America/Sao_Paulo', JOI: 'America/Sao_Paulo', IGU: 'America/Sao_Paulo',
+  LDB: 'America/Sao_Paulo', MGF: 'America/Sao_Paulo', CXJ: 'America/Sao_Paulo',
+  PET: 'America/Sao_Paulo', UDI: 'America/Sao_Paulo', RAO: 'America/Sao_Paulo',
+  SJK: 'America/Sao_Paulo', SOD: 'America/Sao_Paulo', CFB: 'America/Sao_Paulo',
+  VIX: 'America/Sao_Paulo', GYN: 'America/Sao_Paulo', IMP: 'America/Fortaleza',
+  SSA: 'America/Bahia', BPS: 'America/Bahia', IOS: 'America/Bahia',
+  FOR: 'America/Fortaleza', REC: 'America/Recife', NAT: 'America/Fortaleza',
+  MCZ: 'America/Maceio', AJU: 'America/Maceio', JPA: 'America/Fortaleza',
+  THE: 'America/Fortaleza', SLZ: 'America/Fortaleza', PNZ: 'America/Recife',
+  MAO: 'America/Manaus', BEL: 'America/Belem', MCP: 'America/Belem',
+  STM: 'America/Santarem', PMW: 'America/Araguaina', CGB: 'America/Cuiaba',
+  CGR: 'America/Campo_Grande', PVH: 'America/Porto_Velho', RBR: 'America/Rio_Branco',
+  BVB: 'America/Boa_Vista', FEN: 'America/Noronha',
+
+  // ── EUA / Canadá ──
   JFK: 'America/New_York', LGA: 'America/New_York', EWR: 'America/New_York',
-  MIA: 'America/New_York', MCO: 'America/New_York', TPA: 'America/New_York',
-  LAX: 'America/Los_Angeles', SFO: 'America/Los_Angeles', SAN: 'America/Los_Angeles',
+  MIA: 'America/New_York', FLL: 'America/New_York', MCO: 'America/New_York',
+  TPA: 'America/New_York', ATL: 'America/New_York', BOS: 'America/New_York',
+  DCA: 'America/New_York', IAD: 'America/New_York', BWI: 'America/New_York',
+  CLT: 'America/New_York', PHL: 'America/New_York', DTW: 'America/Detroit',
+  PIT: 'America/New_York', RDU: 'America/New_York', JAX: 'America/New_York',
+  PBI: 'America/New_York', RSW: 'America/New_York',
   ORD: 'America/Chicago', MDW: 'America/Chicago', DFW: 'America/Chicago',
-  IAH: 'America/Chicago', AUS: 'America/Chicago',
-  SEA: 'America/Los_Angeles', LAS: 'America/Los_Angeles', PHX: 'America/Phoenix',
-  DEN: 'America/Denver', MSP: 'America/Chicago', ATL: 'America/New_York',
-  BOS: 'America/New_York', DCA: 'America/New_York', IAD: 'America/New_York',
-  CLT: 'America/New_York', PHL: 'America/New_York',
-  HNL: 'Pacific/Honolulu', ANC: 'America/Anchorage',
-  // Europa
-  LHR: 'Europe/London', LGW: 'Europe/London', STN: 'Europe/London',
-  CDG: 'Europe/Paris', ORY: 'Europe/Paris',
-  FRA: 'Europe/Berlin', MUC: 'Europe/Berlin', TXL: 'Europe/Berlin', BER: 'Europe/Berlin',
-  AMS: 'Europe/Amsterdam', MAD: 'Europe/Madrid', BCN: 'Europe/Madrid',
-  FCO: 'Europe/Rome', MXP: 'Europe/Rome', NAP: 'Europe/Rome',
-  ZRH: 'Europe/Zurich', GVA: 'Europe/Zurich',
-  VIE: 'Europe/Vienna', BRU: 'Europe/Brussels', LIS: 'Europe/Lisbon',
-  ARN: 'Europe/Stockholm', OSL: 'Europe/Oslo', CPH: 'Europe/Copenhagen',
-  HEL: 'Europe/Helsinki', WAW: 'Europe/Warsaw', PRG: 'Europe/Prague',
-  BUD: 'Europe/Budapest', ATH: 'Europe/Athens', IST: 'Europe/Istanbul',
-  // Ásia / Oceania
-  DXB: 'Asia/Dubai', AUH: 'Asia/Dubai', DOH: 'Asia/Qatar',
-  SIN: 'Asia/Singapore', KUL: 'Asia/Kuala_Lumpur', BKK: 'Asia/Bangkok',
-  HKG: 'Asia/Hong_Kong', PEK: 'Asia/Shanghai', PVG: 'Asia/Shanghai',
-  NRT: 'Asia/Tokyo', HND: 'Asia/Tokyo', ICN: 'Asia/Seoul',
-  SYD: 'Australia/Sydney', MEL: 'Australia/Melbourne', BNE: 'Australia/Brisbane',
-  AKL: 'Pacific/Auckland',
-  // América Latina
+  DAL: 'America/Chicago', IAH: 'America/Chicago', HOU: 'America/Chicago',
+  AUS: 'America/Chicago', SAT: 'America/Chicago', MSP: 'America/Chicago',
+  MSY: 'America/Chicago', STL: 'America/Chicago', MCI: 'America/Chicago',
+  BNA: 'America/Chicago', MKE: 'America/Chicago',
+  DEN: 'America/Denver', SLC: 'America/Denver', PHX: 'America/Phoenix',
+  ABQ: 'America/Denver', BOI: 'America/Boise',
+  LAX: 'America/Los_Angeles', SFO: 'America/Los_Angeles', SAN: 'America/Los_Angeles',
+  SJC: 'America/Los_Angeles', OAK: 'America/Los_Angeles', SEA: 'America/Los_Angeles',
+  PDX: 'America/Los_Angeles', LAS: 'America/Los_Angeles', SMF: 'America/Los_Angeles',
+  HNL: 'Pacific/Honolulu', OGG: 'Pacific/Honolulu', ANC: 'America/Anchorage',
+  YYZ: 'America/Toronto', YTZ: 'America/Toronto', YUL: 'America/Toronto',
+  YOW: 'America/Toronto', YVR: 'America/Vancouver', YYC: 'America/Edmonton',
+  YEG: 'America/Edmonton', YWG: 'America/Winnipeg', YHZ: 'America/Halifax',
+  YQB: 'America/Toronto', YYT: 'America/St_Johns',
+
+  // ── América Latina e Caribe ──
   EZE: 'America/Argentina/Buenos_Aires', AEP: 'America/Argentina/Buenos_Aires',
-  SCL: 'America/Santiago', LIM: 'America/Lima', BOG: 'America/Bogota',
-  UIO: 'America/Guayaquil', CCS: 'America/Caracas', MVD: 'America/Montevideo',
-  GRU: 'America/Sao_Paulo', MEX: 'America/Mexico_City', CUN: 'America/Cancun',
-  HAV: 'America/Havana', PTY: 'America/Panama', SJO: 'America/Costa_Rica',
-  // África / Médio Oriente
-  JNB: 'Africa/Johannesburg', CPT: 'Africa/Johannesburg', CAI: 'Africa/Cairo',
-  CMN: 'Africa/Casablanca', LOS: 'Africa/Lagos', NBO: 'Africa/Nairobi',
-  TLV: 'Asia/Jerusalem', AMM: 'Asia/Amman', KWI: 'Asia/Kuwait', RUH: 'Asia/Riyadh',
+  COR: 'America/Argentina/Cordoba', MDZ: 'America/Argentina/Mendoza',
+  USH: 'America/Argentina/Ushuaia', BRC: 'America/Argentina/Salta',
+  SCL: 'America/Santiago', PUQ: 'America/Punta_Arenas', IPC: 'Pacific/Easter',
+  LIM: 'America/Lima', CUZ: 'America/Lima', BOG: 'America/Bogota',
+  MDE: 'America/Bogota', CTG: 'America/Bogota', CLO: 'America/Bogota',
+  UIO: 'America/Guayaquil', GYE: 'America/Guayaquil', GPS: 'Pacific/Galapagos',
+  CCS: 'America/Caracas', MVD: 'America/Montevideo', ASU: 'America/Asuncion',
+  VVI: 'America/La_Paz', LPB: 'America/La_Paz', GEO: 'America/Guyana',
+  PBM: 'America/Paramaribo', CAY: 'America/Cayenne',
+  MEX: 'America/Mexico_City', GDL: 'America/Mexico_City', MTY: 'America/Monterrey',
+  CUN: 'America/Cancun', TIJ: 'America/Tijuana', SJD: 'America/Mazatlan',
+  PVR: 'America/Mexico_City', GUA: 'America/Guatemala', SAL: 'America/El_Salvador',
+  TGU: 'America/Tegucigalpa', MGA: 'America/Managua', SJO: 'America/Costa_Rica',
+  PTY: 'America/Panama', BZE: 'America/Belize',
+  HAV: 'America/Havana', SJU: 'America/Puerto_Rico', SDQ: 'America/Santo_Domingo',
+  PUJ: 'America/Santo_Domingo', KIN: 'America/Jamaica', MBJ: 'America/Jamaica',
+  NAS: 'America/Nassau', GCM: 'America/Cayman', BGI: 'America/Barbados',
+  POS: 'America/Port_of_Spain', AUA: 'America/Aruba', CUR: 'America/Curacao',
+  SXM: 'America/Lower_Princes', PTP: 'America/Guadeloupe', FDF: 'America/Martinique',
+  ANU: 'America/Antigua', UVF: 'America/St_Lucia',
+
+  // ── Europa ──
+  LHR: 'Europe/London', LGW: 'Europe/London', STN: 'Europe/London',
+  LTN: 'Europe/London', LCY: 'Europe/London', MAN: 'Europe/London',
+  BHX: 'Europe/London', EDI: 'Europe/London', GLA: 'Europe/London',
+  DUB: 'Europe/Dublin', ORK: 'Europe/Dublin', SNN: 'Europe/Dublin',
+  LIS: 'Europe/Lisbon', OPO: 'Europe/Lisbon', FAO: 'Europe/Lisbon',
+  FNC: 'Atlantic/Madeira', PDL: 'Atlantic/Azores',
+  CDG: 'Europe/Paris', ORY: 'Europe/Paris', NCE: 'Europe/Paris',
+  LYS: 'Europe/Paris', MRS: 'Europe/Paris', TLS: 'Europe/Paris', BOD: 'Europe/Paris',
+  FRA: 'Europe/Berlin', MUC: 'Europe/Berlin', TXL: 'Europe/Berlin',
+  BER: 'Europe/Berlin', DUS: 'Europe/Berlin', HAM: 'Europe/Berlin',
+  CGN: 'Europe/Berlin', STR: 'Europe/Berlin',
+  AMS: 'Europe/Amsterdam', RTM: 'Europe/Amsterdam', EIN: 'Europe/Amsterdam',
+  BRU: 'Europe/Brussels', CRL: 'Europe/Brussels', LUX: 'Europe/Luxembourg',
+  MAD: 'Europe/Madrid', BCN: 'Europe/Madrid', AGP: 'Europe/Madrid',
+  VLC: 'Europe/Madrid', SVQ: 'Europe/Madrid', PMI: 'Europe/Madrid',
+  IBZ: 'Europe/Madrid', BIO: 'Europe/Madrid',
+  TFN: 'Atlantic/Canary', TFS: 'Atlantic/Canary', LPA: 'Atlantic/Canary',
+  ACE: 'Atlantic/Canary', FUE: 'Atlantic/Canary',
+  FCO: 'Europe/Rome', CIA: 'Europe/Rome', MXP: 'Europe/Rome', LIN: 'Europe/Rome',
+  BGY: 'Europe/Rome', NAP: 'Europe/Rome', VCE: 'Europe/Rome', BLQ: 'Europe/Rome',
+  FLR: 'Europe/Rome', PSA: 'Europe/Rome', CTA: 'Europe/Rome', PMO: 'Europe/Rome',
+  TRN: 'Europe/Rome', VRN: 'Europe/Rome',
+  ZRH: 'Europe/Zurich', GVA: 'Europe/Zurich', BSL: 'Europe/Zurich',
+  VIE: 'Europe/Vienna', SZG: 'Europe/Vienna', INN: 'Europe/Vienna',
+  ARN: 'Europe/Stockholm', GOT: 'Europe/Stockholm', OSL: 'Europe/Oslo',
+  BGO: 'Europe/Oslo', CPH: 'Europe/Copenhagen', HEL: 'Europe/Helsinki',
+  KEF: 'Atlantic/Reykjavik', RKV: 'Atlantic/Reykjavik',
+  WAW: 'Europe/Warsaw', WMI: 'Europe/Warsaw', KRK: 'Europe/Warsaw',
+  PRG: 'Europe/Prague', BUD: 'Europe/Budapest', BTS: 'Europe/Bratislava',
+  LJU: 'Europe/Ljubljana', ZAG: 'Europe/Zagreb', SPU: 'Europe/Zagreb',
+  DBV: 'Europe/Zagreb', BEG: 'Europe/Belgrade', SJJ: 'Europe/Sarajevo',
+  SKP: 'Europe/Skopje', TIA: 'Europe/Tirane', TGD: 'Europe/Podgorica',
+  OTP: 'Europe/Bucharest', SOF: 'Europe/Sofia', ATH: 'Europe/Athens',
+  SKG: 'Europe/Athens', HER: 'Europe/Athens', JMK: 'Europe/Athens',
+  MLA: 'Europe/Malta', LCA: 'Asia/Nicosia', PFO: 'Asia/Nicosia',
+  RIX: 'Europe/Riga', TLL: 'Europe/Tallinn', VNO: 'Europe/Vilnius',
+  KBP: 'Europe/Kyiv', IEV: 'Europe/Kyiv', KIV: 'Europe/Chisinau',
+  MSQ: 'Europe/Minsk', SVO: 'Europe/Moscow', DME: 'Europe/Moscow',
+  VKO: 'Europe/Moscow', LED: 'Europe/Moscow', KZN: 'Europe/Moscow',
+  AER: 'Europe/Moscow', SVX: 'Asia/Yekaterinburg', OVB: 'Asia/Novosibirsk',
+  KJA: 'Asia/Krasnoyarsk', IKT: 'Asia/Irkutsk', VVO: 'Asia/Vladivostok',
+  IST: 'Europe/Istanbul', SAW: 'Europe/Istanbul', ESB: 'Europe/Istanbul',
+  AYT: 'Europe/Istanbul', ADB: 'Europe/Istanbul', DLM: 'Europe/Istanbul',
+  BJV: 'Europe/Istanbul', TBS: 'Asia/Tbilisi', EVN: 'Asia/Yerevan', GYD: 'Asia/Baku',
+
+  // ── Oriente Médio ──
+  DXB: 'Asia/Dubai', DWC: 'Asia/Dubai', SHJ: 'Asia/Dubai', AUH: 'Asia/Dubai',
+  DOH: 'Asia/Qatar', BAH: 'Asia/Bahrain', KWI: 'Asia/Kuwait', MCT: 'Asia/Muscat',
+  RUH: 'Asia/Riyadh', JED: 'Asia/Riyadh', DMM: 'Asia/Riyadh', MED: 'Asia/Riyadh',
+  AMM: 'Asia/Amman', AQJ: 'Asia/Amman', BEY: 'Asia/Beirut', TLV: 'Asia/Jerusalem',
+  BGW: 'Asia/Baghdad', EBL: 'Asia/Baghdad', IKA: 'Asia/Tehran', THR: 'Asia/Tehran',
+  DAM: 'Asia/Damascus', SAH: 'Asia/Aden',
+
+  // ── Ásia ──
+  DEL: 'Asia/Kolkata', BOM: 'Asia/Kolkata', BLR: 'Asia/Kolkata', MAA: 'Asia/Kolkata',
+  HYD: 'Asia/Kolkata', CCU: 'Asia/Kolkata', COK: 'Asia/Kolkata', GOI: 'Asia/Kolkata',
+  AMD: 'Asia/Kolkata', PNQ: 'Asia/Kolkata', JAI: 'Asia/Kolkata',
+  KHI: 'Asia/Karachi', LHE: 'Asia/Karachi', ISB: 'Asia/Karachi',
+  DAC: 'Asia/Dhaka', CMB: 'Asia/Colombo', KTM: 'Asia/Kathmandu', MLE: 'Indian/Maldives',
+  PBH: 'Asia/Thimphu', KBL: 'Asia/Kabul', TAS: 'Asia/Tashkent', ALA: 'Asia/Almaty',
+  NQZ: 'Asia/Almaty', FRU: 'Asia/Bishkek', DYU: 'Asia/Dushanbe', ASB: 'Asia/Ashgabat',
+  BKK: 'Asia/Bangkok', DMK: 'Asia/Bangkok', HKT: 'Asia/Bangkok', CNX: 'Asia/Bangkok',
+  USM: 'Asia/Bangkok', SGN: 'Asia/Ho_Chi_Minh', HAN: 'Asia/Ho_Chi_Minh',
+  DAD: 'Asia/Ho_Chi_Minh', PNH: 'Asia/Phnom_Penh', REP: 'Asia/Phnom_Penh',
+  VTE: 'Asia/Vientiane', RGN: 'Asia/Yangon',
+  SIN: 'Asia/Singapore', KUL: 'Asia/Kuala_Lumpur', PEN: 'Asia/Kuala_Lumpur',
+  BKI: 'Asia/Kuching', KCH: 'Asia/Kuching', BWN: 'Asia/Brunei',
+  CGK: 'Asia/Jakarta', SUB: 'Asia/Jakarta', DPS: 'Asia/Makassar',
+  UPG: 'Asia/Makassar', JOG: 'Asia/Jakarta', MNL: 'Asia/Manila',
+  CEB: 'Asia/Manila', CRK: 'Asia/Manila', DVO: 'Asia/Manila',
+  HKG: 'Asia/Hong_Kong', MFM: 'Asia/Macau', TPE: 'Asia/Taipei', TSA: 'Asia/Taipei',
+  KHH: 'Asia/Taipei', PEK: 'Asia/Shanghai', PKX: 'Asia/Shanghai', PVG: 'Asia/Shanghai',
+  SHA: 'Asia/Shanghai', CAN: 'Asia/Shanghai', SZX: 'Asia/Shanghai', CTU: 'Asia/Shanghai',
+  TFU: 'Asia/Shanghai', CKG: 'Asia/Shanghai', XIY: 'Asia/Shanghai', KMG: 'Asia/Shanghai',
+  HGH: 'Asia/Shanghai', NKG: 'Asia/Shanghai', WUH: 'Asia/Shanghai', XMN: 'Asia/Shanghai',
+  URC: 'Asia/Urumqi',
+  NRT: 'Asia/Tokyo', HND: 'Asia/Tokyo', KIX: 'Asia/Tokyo', ITM: 'Asia/Tokyo',
+  NGO: 'Asia/Tokyo', FUK: 'Asia/Tokyo', CTS: 'Asia/Tokyo', OKA: 'Asia/Tokyo',
+  ICN: 'Asia/Seoul', GMP: 'Asia/Seoul', PUS: 'Asia/Seoul', CJU: 'Asia/Seoul',
+  ULN: 'Asia/Ulaanbaatar',
+
+  // ── Oceania ──
+  SYD: 'Australia/Sydney', MEL: 'Australia/Melbourne', BNE: 'Australia/Brisbane',
+  OOL: 'Australia/Brisbane', CNS: 'Australia/Brisbane', PER: 'Australia/Perth',
+  ADL: 'Australia/Adelaide', CBR: 'Australia/Sydney', HBA: 'Australia/Hobart',
+  DRW: 'Australia/Darwin', ASP: 'Australia/Darwin',
+  AKL: 'Pacific/Auckland', WLG: 'Pacific/Auckland', CHC: 'Pacific/Auckland',
+  ZQN: 'Pacific/Auckland', NAN: 'Pacific/Fiji', PPT: 'Pacific/Tahiti',
+  NOU: 'Pacific/Noumea', POM: 'Pacific/Port_Moresby', GUM: 'Pacific/Guam',
+  APW: 'Pacific/Apia', TBU: 'Pacific/Tongatapu', VLI: 'Pacific/Efate',
+  RAR: 'Pacific/Rarotonga', HIR: 'Pacific/Guadalcanal',
+
+  // ── África ──
+  JNB: 'Africa/Johannesburg', CPT: 'Africa/Johannesburg', DUR: 'Africa/Johannesburg',
+  WDH: 'Africa/Windhoek', GBE: 'Africa/Gaborone', MPM: 'Africa/Maputo',
+  HRE: 'Africa/Harare', LUN: 'Africa/Lusaka', LLW: 'Africa/Blantyre',
+  LAD: 'Africa/Luanda', FIH: 'Africa/Kinshasa', BZV: 'Africa/Brazzaville',
+  LBV: 'Africa/Libreville', DLA: 'Africa/Douala', LOS: 'Africa/Lagos',
+  ABV: 'Africa/Lagos', ACC: 'Africa/Accra', ABJ: 'Africa/Abidjan',
+  DSS: 'Africa/Dakar', BJL: 'Africa/Banjul', CKY: 'Africa/Conakry',
+  FNA: 'Africa/Freetown', ROB: 'Africa/Monrovia', BKO: 'Africa/Bamako',
+  OUA: 'Africa/Ouagadougou', NIM: 'Africa/Niamey', NDJ: 'Africa/Ndjamena',
+  RAI: 'Atlantic/Cape_Verde', SID: 'Atlantic/Cape_Verde',
+  NBO: 'Africa/Nairobi', MBA: 'Africa/Nairobi', EBB: 'Africa/Kampala',
+  KGL: 'Africa/Kigali', DAR: 'Africa/Dar_es_Salaam', JRO: 'Africa/Dar_es_Salaam',
+  ZNZ: 'Africa/Dar_es_Salaam', ADD: 'Africa/Addis_Ababa', JIB: 'Africa/Djibouti',
+  MGQ: 'Africa/Mogadishu', KRT: 'Africa/Khartoum', JUB: 'Africa/Juba',
+  TNR: 'Indian/Antananarivo', MRU: 'Indian/Mauritius', SEZ: 'Indian/Mahe',
+  RUN: 'Indian/Reunion',
+  CAI: 'Africa/Cairo', HRG: 'Africa/Cairo', SSH: 'Africa/Cairo',
+  CMN: 'Africa/Casablanca', RAK: 'Africa/Casablanca', TNG: 'Africa/Casablanca',
+  ALG: 'Africa/Algiers', TUN: 'Africa/Tunis', TIP: 'Africa/Tripoli',
 };
 
-// Lista de fusos para o select (agrupados por região)
-export const TIMEZONES_LIST = [
-  // América
-  { value: 'America/Sao_Paulo',         label: '🇧🇷 Brasília (UTC-3 / -2 verão)' },
-  { value: 'America/Bahia',             label: '🇧🇷 Salvador, BA (UTC-3)' },
-  { value: 'America/Fortaleza',         label: '🇧🇷 Fortaleza (UTC-3)' },
-  { value: 'America/Recife',            label: '🇧🇷 Recife (UTC-3)' },
-  { value: 'America/Manaus',            label: '🇧🇷 Manaus (UTC-4)' },
-  { value: 'America/Belem',             label: '🇧🇷 Belém (UTC-3)' },
-  { value: 'America/Cuiaba',            label: '🇧🇷 Cuiabá (UTC-4 / -3 verão)' },
-  { value: 'America/New_York',          label: '🇺🇸 Nova York / Miami (ET, UTC-5/-4)' },
-  { value: 'America/Chicago',           label: '🇺🇸 Chicago / Dallas (CT, UTC-6/-5)' },
-  { value: 'America/Denver',            label: '🇺🇸 Denver (MT, UTC-7/-6)' },
-  { value: 'America/Los_Angeles',       label: '🇺🇸 Los Angeles (PT, UTC-8/-7)' },
-  { value: 'America/Phoenix',           label: '🇺🇸 Phoenix (MST, UTC-7)' },
-  { value: 'America/Anchorage',         label: '🇺🇸 Anchorage (UTC-9/-8)' },
-  { value: 'Pacific/Honolulu',          label: '🇺🇸 Honolulu (UTC-10)' },
-  { value: 'America/Cancun',            label: '🇲🇽 Cancun (UTC-5)' },
-  { value: 'America/Mexico_City',       label: '🇲🇽 Cidade do México (UTC-6/-5)' },
-  { value: 'America/Panama',            label: '🇵🇦 Panamá (UTC-5)' },
-  { value: 'America/Costa_Rica',        label: '🇨🇷 Costa Rica (UTC-6)' },
-  { value: 'America/Bogota',            label: '🇨🇴 Bogotá (UTC-5)' },
-  { value: 'America/Lima',              label: '🇵🇪 Lima (UTC-5)' },
-  { value: 'America/Santiago',          label: '🇨🇱 Santiago (UTC-4/-3)' },
-  { value: 'America/Argentina/Buenos_Aires', label: '🇦🇷 Buenos Aires (UTC-3)' },
-  { value: 'America/Montevideo',        label: '🇺🇾 Montevidéu (UTC-3)' },
-  { value: 'America/Caracas',           label: '🇻🇪 Caracas (UTC-4)' },
-  { value: 'America/Guayaquil',         label: '🇪🇨 Quito / Guayaquil (UTC-5)' },
-  { value: 'America/Havana',            label: '🇨🇺 Havana (UTC-5/-4)' },
-  // Europa
-  { value: 'Europe/Lisbon',             label: '🇵🇹 Lisboa (WET, UTC+0/+1)' },
-  { value: 'Europe/London',             label: '🇬🇧 Londres (GMT/BST, UTC+0/+1)' },
-  { value: 'Europe/Paris',              label: '🇫🇷 Paris / Madrid / Roma (CET, UTC+1/+2)' },
-  { value: 'Europe/Berlin',             label: '🇩🇪 Berlim / Frankfurt (CET, UTC+1/+2)' },
-  { value: 'Europe/Amsterdam',          label: '🇳🇱 Amsterdã (CET, UTC+1/+2)' },
-  { value: 'Europe/Rome',               label: '🇮🇹 Roma / Milão (CET, UTC+1/+2)' },
-  { value: 'Europe/Zurich',             label: '🇨🇭 Zurique / Genebra (CET, UTC+1/+2)' },
-  { value: 'Europe/Vienna',             label: '🇦🇹 Viena (CET, UTC+1/+2)' },
-  { value: 'Europe/Brussels',           label: '🇧🇪 Bruxelas (CET, UTC+1/+2)' },
-  { value: 'Europe/Stockholm',          label: '🇸🇪 Estocolmo (CET, UTC+1/+2)' },
-  { value: 'Europe/Oslo',               label: '🇳🇴 Oslo (CET, UTC+1/+2)' },
-  { value: 'Europe/Copenhagen',         label: '🇩🇰 Copenhague (CET, UTC+1/+2)' },
-  { value: 'Europe/Helsinki',           label: '🇫🇮 Helsinki (EET, UTC+2/+3)' },
-  { value: 'Europe/Warsaw',             label: '🇵🇱 Varsóvia (CET, UTC+1/+2)' },
-  { value: 'Europe/Prague',             label: '🇨🇿 Praga (CET, UTC+1/+2)' },
-  { value: 'Europe/Budapest',           label: '🇭🇺 Budapeste (CET, UTC+1/+2)' },
-  { value: 'Europe/Athens',             label: '🇬🇷 Atenas (EET, UTC+2/+3)' },
-  { value: 'Europe/Istanbul',           label: '🇹🇷 Istambul (UTC+3)' },
-  // Ásia / Oriente Médio
-  { value: 'Asia/Jerusalem',            label: '🇮🇱 Tel Aviv (UTC+2/+3)' },
-  { value: 'Asia/Amman',               label: '🇯🇴 Amã (UTC+2/+3)' },
-  { value: 'Asia/Riyadh',              label: '🇸🇦 Riade (UTC+3)' },
-  { value: 'Asia/Kuwait',              label: '🇰🇼 Kuwait (UTC+3)' },
-  { value: 'Asia/Qatar',               label: '🇶🇦 Doha (UTC+3)' },
-  { value: 'Asia/Dubai',               label: '🇦🇪 Dubai / Abu Dhabi (UTC+4)' },
-  { value: 'Asia/Bangkok',             label: '🇹🇭 Bangkok (UTC+7)' },
-  { value: 'Asia/Singapore',           label: '🇸🇬 Singapura (UTC+8)' },
-  { value: 'Asia/Kuala_Lumpur',        label: '🇲🇾 Kuala Lumpur (UTC+8)' },
-  { value: 'Asia/Hong_Kong',           label: '🇭🇰 Hong Kong (UTC+8)' },
-  { value: 'Asia/Shanghai',            label: '🇨🇳 Pequim / Xangai (UTC+8)' },
-  { value: 'Asia/Tokyo',               label: '🇯🇵 Tóquio (UTC+9)' },
-  { value: 'Asia/Seoul',               label: '🇰🇷 Seul (UTC+9)' },
-  // Oceania
-  { value: 'Australia/Brisbane',        label: '🇦🇺 Brisbane (UTC+10)' },
-  { value: 'Australia/Sydney',          label: '🇦🇺 Sydney / Melbourne (UTC+10/+11)' },
-  { value: 'Pacific/Auckland',          label: '🇳🇿 Auckland (UTC+12/+13)' },
-  // África
-  { value: 'Africa/Casablanca',         label: '🇲🇦 Casablanca (UTC+1)' },
-  { value: 'Africa/Lagos',              label: '🇳🇬 Lagos (UTC+1)' },
-  { value: 'Africa/Nairobi',            label: '🇰🇪 Nairóbi (UTC+3)' },
-  { value: 'Africa/Cairo',              label: '🇪🇬 Cairo (UTC+2)' },
-  { value: 'Africa/Johannesburg',       label: '🇿🇦 Joanesburgo (UTC+2)' },
+// Nomes amigáveis (opcionais) para alguns fusos. Os demais são gerados
+// automaticamente a partir do identificador IANA.
+const NOMES_AMIGAVEIS = {
+  'America/Sao_Paulo': '🇧🇷 Brasília / São Paulo',
+  'America/Bahia': '🇧🇷 Salvador (BA)',
+  'America/Fortaleza': '🇧🇷 Fortaleza',
+  'America/Recife': '🇧🇷 Recife',
+  'America/Maceio': '🇧🇷 Maceió / Aracaju',
+  'America/Belem': '🇧🇷 Belém / Macapá',
+  'America/Araguaina': '🇧🇷 Palmas (TO)',
+  'America/Manaus': '🇧🇷 Manaus',
+  'America/Cuiaba': '🇧🇷 Cuiabá',
+  'America/Campo_Grande': '🇧🇷 Campo Grande',
+  'America/Porto_Velho': '🇧🇷 Porto Velho',
+  'America/Boa_Vista': '🇧🇷 Boa Vista',
+  'America/Rio_Branco': '🇧🇷 Rio Branco',
+  'America/Noronha': '🇧🇷 Fernando de Noronha',
+  'America/Santarem': '🇧🇷 Santarém',
+  'America/New_York': '🇺🇸 Nova York / Miami (ET)',
+  'America/Chicago': '🇺🇸 Chicago / Dallas (CT)',
+  'America/Denver': '🇺🇸 Denver (MT)',
+  'America/Phoenix': '🇺🇸 Phoenix (MST)',
+  'America/Los_Angeles': '🇺🇸 Los Angeles (PT)',
+  'America/Anchorage': '🇺🇸 Anchorage',
+  'Pacific/Honolulu': '🇺🇸 Honolulu',
+  'America/Toronto': '🇨🇦 Toronto',
+  'America/Vancouver': '🇨🇦 Vancouver',
+  'America/Mexico_City': '🇲🇽 Cidade do México',
+  'America/Cancun': '🇲🇽 Cancún',
+  'America/Argentina/Buenos_Aires': '🇦🇷 Buenos Aires',
+  'America/Santiago': '🇨🇱 Santiago',
+  'America/Bogota': '🇨🇴 Bogotá',
+  'America/Lima': '🇵🇪 Lima',
+  'America/Montevideo': '🇺🇾 Montevidéu',
+  'Europe/Lisbon': '🇵🇹 Lisboa',
+  'Europe/London': '🇬🇧 Londres',
+  'Europe/Dublin': '🇮🇪 Dublin',
+  'Europe/Paris': '🇫🇷 Paris',
+  'Europe/Madrid': '🇪🇸 Madri / Barcelona',
+  'Europe/Rome': '🇮🇹 Roma / Milão',
+  'Europe/Berlin': '🇩🇪 Berlim / Frankfurt',
+  'Europe/Amsterdam': '🇳🇱 Amsterdã',
+  'Europe/Zurich': '🇨🇭 Zurique / Genebra',
+  'Europe/Athens': '🇬🇷 Atenas',
+  'Europe/Istanbul': '🇹🇷 Istambul',
+  'Europe/Moscow': '🇷🇺 Moscou',
+  'Asia/Jerusalem': '🇮🇱 Tel Aviv',
+  'Asia/Dubai': '🇦🇪 Dubai / Abu Dhabi',
+  'Asia/Qatar': '🇶🇦 Doha',
+  'Asia/Riyadh': '🇸🇦 Riade',
+  'Asia/Kolkata': '🇮🇳 Índia (Nova Délhi / Mumbai)',
+  'Asia/Bangkok': '🇹🇭 Bangkok',
+  'Asia/Singapore': '🇸🇬 Singapura',
+  'Asia/Hong_Kong': '🇭🇰 Hong Kong',
+  'Asia/Shanghai': '🇨🇳 Pequim / Xangai',
+  'Asia/Tokyo': '🇯🇵 Tóquio',
+  'Asia/Seoul': '🇰🇷 Seul',
+  'Australia/Sydney': '🇦🇺 Sydney / Melbourne',
+  'Australia/Perth': '🇦🇺 Perth',
+  'Pacific/Auckland': '🇳🇿 Auckland',
+  'Africa/Johannesburg': '🇿🇦 Joanesburgo',
+  'Africa/Cairo': '🇪🇬 Cairo',
+  'Africa/Casablanca': '🇲🇦 Casablanca',
+  'Africa/Lagos': '🇳🇬 Lagos',
+  'Africa/Nairobi': '🇰🇪 Nairóbi',
+  'UTC': '🌐 UTC (Tempo Universal)',
+};
+
+// Fallback caso o navegador não suporte Intl.supportedValuesOf('timeZone').
+const FUSOS_FALLBACK = [
+  ...new Set([...Object.keys(NOMES_AMIGAVEIS), ...Object.values(AIRPORT_TIMEZONES)]),
 ];
 
+const obterTodosOsFusos = () => {
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
+      const lista = Intl.supportedValuesOf('timeZone');
+      if (lista && lista.length) return [...new Set([...lista, 'UTC'])];
+    }
+  } catch { /* usa fallback */ }
+  return FUSOS_FALLBACK;
+};
+
 /**
- * Calcula o offset UTC de um timezone IANA em minutos.
- * Usa Intl.DateTimeFormat para obter o offset real (incluindo horário de verão).
+ * Offset UTC (em minutos) de um fuso IANA numa data específica.
+ * Considera horário de verão DAQUELA data (antes usava sempre "agora",
+ * o que gerava duração de voo errada para viagens em outra estação).
  */
-export const getTimezoneOffsetMinutes = (timezone) => {
+export const getTimezoneOffsetMinutes = (timezone, date = new Date()) => {
   if (!timezone) return 0;
   try {
-    const now = new Date();
-    // Cria formatadores para extrair hora local no timezone alvo
-    const fmt = new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      hour: 'numeric', minute: 'numeric', hour12: false,
+    const dtf = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone, hourCycle: 'h23',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit',
     });
-    const parts = fmt.formatToParts(now);
-    const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0');
-    const minute = parseInt(parts.find(p => p.type === 'minute')?.value || '0');
-    const localMinutes = hour * 60 + minute;
-    const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
-    let diff = localMinutes - utcMinutes;
-    if (diff > 12 * 60) diff -= 24 * 60;
-    if (diff < -12 * 60) diff += 24 * 60;
-    return diff;
+    const p = Object.fromEntries(dtf.formatToParts(date).map(x => [x.type, x.value]));
+    const comoUTC = Date.UTC(+p.year, +p.month - 1, +p.day, (+p.hour) % 24, +p.minute, +p.second);
+    return Math.round((comoUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
   } catch {
     return 0;
   }
 };
 
+const fmtOffset = (min) => {
+  const sinal = min < 0 ? '-' : '+';
+  const abs = Math.abs(min);
+  return `UTC${sinal}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+};
+
+// Lista completa de fusos do mundo, ordenada do mais ocidental ao mais oriental.
+export const TIMEZONES_LIST = obterTodosOsFusos()
+  .map((value) => {
+    const off = getTimezoneOffsetMinutes(value);
+    const nome = NOMES_AMIGAVEIS[value] || value.replace(/_/g, ' ').replace(/\//g, ' / ');
+    return { value, offset: off, label: `${nome} (${fmtOffset(off)})` };
+  })
+  .sort((a, b) => a.offset - b.offset || a.label.localeCompare(b.label))
+  .map(({ value, label }) => ({ value, label }));
+
 /**
- * Calcula a duração real de voo em minutos, considerando fusos horários.
- * Retorna { horas, minutos, totalMinutos, cruzaMeia }
+ * Calcula a duração real de voo considerando fusos horários.
+ * `dataVoo` (YYYY-MM-DD) é opcional mas recomendado: define o offset
+ * correto (horário de verão) na data do voo.
  */
-export const calcularDuracaoVooComFuso = (horaSaida, horaChegada, tzOrigem, tzDestino, indicador = '') => {
+export const calcularDuracaoVooComFuso = (horaSaida, horaChegada, tzOrigem, tzDestino, indicador = '', dataVoo = '') => {
   if (!horaSaida || !horaChegada) return null;
   try {
     const [saidaH, saidaM] = horaSaida.split(':').map(Number);
     const [chegadaH, chegadaM] = horaChegada.split(':').map(Number);
 
-    // Horários locais em minutos
-    let saidaLocal = saidaH * 60 + saidaM;
+    const saidaLocal = saidaH * 60 + saidaM;
     let chegadaLocal = chegadaH * 60 + chegadaM;
 
-    // Ajuste pelo indicador (+1, +2 dias)
-    const diasExtra = indicador === '+1' ? 1 : indicador === '+2' ? 2 : 0;
+    const diasExtra = indicador === '+1' ? 1 : indicador === '+2' ? 2 : indicador === '-1' ? -1 : 0;
     chegadaLocal += diasExtra * 24 * 60;
 
-    // Converte para UTC
-    const offsetOrigem = tzOrigem ? getTimezoneOffsetMinutes(tzOrigem) : 0;
-    const offsetDestino = tzDestino ? getTimezoneOffsetMinutes(tzDestino) : 0;
+    const ref = dataVoo ? new Date(`${dataVoo}T12:00:00Z`) : new Date();
+    const offsetOrigem = tzOrigem ? getTimezoneOffsetMinutes(tzOrigem, ref) : 0;
+    const offsetDestino = tzDestino ? getTimezoneOffsetMinutes(tzDestino, ref) : 0;
 
-    const saidaUTC = saidaLocal - offsetOrigem;
-    const chegadaUTC = chegadaLocal - offsetDestino;
+    let diffMinutos = (chegadaLocal - offsetDestino) - (saidaLocal - offsetOrigem);
 
-    let diffMinutos = chegadaUTC - saidaUTC;
-
-    // Se sem fuso definido, usa lógica anterior
     if (!tzOrigem && !tzDestino) {
-      if (chegadaLocal < saidaLocal) chegadaLocal += 24 * 60;
-      diffMinutos = chegadaLocal - saidaLocal + diasExtra * 24 * 60;
+      let cheg = chegadaH * 60 + chegadaM;
+      if (cheg < saidaLocal) cheg += 24 * 60;
+      diffMinutos = cheg - saidaLocal + (diasExtra > 0 ? diasExtra * 24 * 60 : 0);
     }
 
     if (diffMinutos < 0) diffMinutos += 24 * 60;
-    if (diffMinutos > 48 * 60) return null; // sanidade
+    if (diffMinutos > 48 * 60) return null;
 
     const horas = Math.floor(diffMinutos / 60);
     const minutos = diffMinutos % 60;
@@ -263,9 +410,7 @@ export const mascaraTelefone = (value) => {
   return value;
 };
 
-// ── NOVO: cada trecho passa a ter `moduloTipo: 'voo'` para poder conviver
-// no mesmo array que os trechos de carro (`moduloTipo: 'carro'`), permitindo
-// intercalar livremente voos e trechos terrestres na ordem real da viagem.
+// ── Trecho de voo ─────────────────────────────────────────────────────────
 export const novoTrecho = (tipo = 'IDA') => ({
   id: uid(),
   moduloTipo: 'voo',
@@ -277,7 +422,6 @@ export const novoTrecho = (tipo = 'IDA') => ({
   data: '',
   horaSaida: '',
   horaChegada: '',
-  // Fusos horários
   tzOrigem: '',
   tzDestino: '',
   cia: '',
@@ -308,7 +452,7 @@ export const novoCarro = (tipo = 'TRANSFER') => ({
   origem: '',
   destino: '',
   data: '',
-  dataFim: '',           // ALUGUEL: data de devolução
+  dataFim: '',
   horaSaida: '',
   horaChegada: '',
   duracaoEstimada: '',
@@ -367,7 +511,9 @@ export const notasGlobais = {
   observacoes: ''
 };
 
-export const CIAS = [
+// ── COMPANHIAS AÉREAS ─────────────────────────────────────────────────────
+// Lista original (preservada integralmente).
+const CIAS_ORIGINAIS = [
   "Aegean Airlines", "Aeroflot", "Aerolineas Argentinas", "Aeroméxico",
   "Air Canada", "Air China", "Air Dolomiti", "Air Europa", "Air France",
   "Air India", "Air New Zealand", "Air Serbia", "AirAsia", "AirBaltic",
@@ -389,7 +535,132 @@ export const CIAS = [
   "Swiss International Air Lines", "TAP Air Portugal", "Thai Airways", "Tunisair",
   "Turkish Airlines", "United Airlines", "VietJet Air", "Vietnam Airlines",
   "Vueling Airlines", "WestJet", "Wizz Air", "Xiamen Airlines", "ITA Airways",
-  "Copa Airlines", "JetSmart", "Outra"
+  "Copa Airlines", "JetSmart",
+];
+
+// Novas companhias (passageiros: regulares, regionais, low-cost e charter).
+const CIAS_ADICIONAIS = [
+  // Brasil
+  "Voepass", "Passaredo Linhas Aéreas", "MAP Linhas Aéreas", "Sideral Linhas Aéreas",
+  "Total Linhas Aéreas", "TwoFlex", "Abaeté Linhas Aéreas", "Itapemirim Transportes Aéreos",
+  "Avianca Brasil", "TAM Linhas Aéreas", "Rio Linhas Aéreas", "Pantanal Linhas Aéreas",
+  // América do Sul
+  "Sky Airline", "Flybondi", "Andes Líneas Aéreas", "LADE", "Paranair",
+  "Boliviana de Aviación (BoA)", "Amaszonas", "EcoJet", "Satena", "EasyFly", "Clic",
+  "Wingo", "Viva Air", "Ultra Air", "Avianca Ecuador", "TAME", "Equair",
+  "Conviasa", "LASER Airlines", "Estelar", "Avior Airlines", "Rutaca",
+  "Surinam Airways", "Fly All Ways", "Aerolíneas Sosa", "Aeroregional",
+  // América Central, México e Caribe
+  "Aeroméxico Connect", "Volaris", "Viva Aerobus", "Magnicharters", "Calafia Airlines",
+  "Aeromar", "Tropic Air", "Maya Island Air", "Avianca Costa Rica", "Sansa Airlines",
+  "Air Panama", "Arajet", "Cubana de Aviación", "Aerogaviota", "Cayman Airways",
+  "Bahamasair", "Caribbean Airlines", "interCaribbean Airways", "LIAT", "Winair",
+  "Air Caraïbes", "Air Antilles", "French Bee", "Corsair International", "Aruba Airlines",
+  "Divi Divi Air", "EZAir", "Sky High Aviation", "PAWA Dominicana", "Sunrise Airways",
+  "Tradewind Aviation", "Silver Airways", "Seaborne Airlines",
+  // América do Norte
+  "Frontier Airlines", "Breeze Airways", "Avelo Airlines", "Mesa Airlines", "SkyWest Airlines",
+  "Republic Airways", "Envoy Air", "PSA Airlines", "Piedmont Airlines", "Endeavor Air",
+  "GoJet Airlines", "Air Wisconsin", "CommuteAir", "Cape Air", "Contour Airlines",
+  "Southern Airways Express", "Ravn Alaska", "Mokulele Airlines", "Alaska Seaplanes",
+  "Porter Airlines", "Flair Airlines", "Air Transat", "Sunwing Airlines", "Canadian North",
+  "Air North", "Pascan Aviation", "Jazz Aviation", "PAL Airlines", "Calm Air",
+  "Lynx Air", "Air Inuit", "First Air", "Perimeter Aviation",
+  // Europa Ocidental
+  "Aer Lingus", "Air Malta", "Air Corsica", "Air Greenland", "Air Iceland Connect",
+  "Air Nostrum", "Binter Canarias", "Condor", "Corendon Airlines", "Corendon Dutch Airlines",
+  "DAT LT", "Discover Airlines", "Edelweiss Air", "Enter Air", "Eurowings Discover",
+  "Flybe", "Helvetic Airways", "Iberia Express", "Iberojet", "TUI Airways", "TUI fly Belgium",
+  "TUI fly Deutschland", "TUI fly Netherlands", "Luxair", "Loganair", "Norwegian Air Shuttle",
+  "Norse Atlantic Airways", "Norra", "Flyr", "Neos", "Aeroitalia", "Blue Panorama Airlines",
+  "Transavia", "Transavia France", "Volotea", "Widerøe", "Smartwings", "Pegasus Airlines",
+  "AJet", "SunExpress", "Sky Express", "Olympic Air", "Marathon Airlines", "PLAY",
+  "Atlantic Airways", "Aurigny", "Eastern Airways", "Blue Islands", "Virgin Atlantic",
+  "Titan Airways", "Buzz", "Lauda Europe", "Level", "Hi Fly", "White Airways",
+  "Portugália", "Azores Airlines", "SATA Air Açores", "Euroairlines", "Eurowings Europe",
+  "Air Dolomiti", "Aeroitalia", "Volareweb", "FlyOne", "Fly Baghdad", "Austrian Arrows",
+  "Chalair Aviation", "HOP!", "Amelia International", "Twin Jet", "Wideroe",
+  "Sundair", "Marabu", "Smartlynx Airlines", "Avion Express", "GetJet Airlines",
+  // Europa Oriental / Ásia Central / Cáucaso
+  "S7 Airlines", "Ural Airlines", "Rossiya Airlines", "Pobeda", "Azur Air", "Nordwind Airlines",
+  "Yakutia Airlines", "UTair", "Red Wings Airlines", "Aurora Airlines", "SmartAvia",
+  "Ukraine International Airlines", "SkyUp", "Bees Airline", "Belavia", "TAROM", "Blue Air",
+  "Adria Airways", "Air Moldova", "FlyMoldova", "Air Montenegro", "Air Albania", "Albawings",
+  "Georgian Airways", "Myway Airlines", "Armenia Airways", "Fly Arna", "Air Astana",
+  "Bek Air", "SCAT Airlines", "QazaqAir", "Uzbekistan Airways", "Qanot Sharq", "Centrum Air",
+  "Somon Air", "Tajik Air", "Turkmenistan Airlines", "Air Manas", "Avia Traffic Company",
+  "Azerbaijan Airlines (AZAL)", "Buta Airways", "Kam Air", "Ariana Afghan Airlines",
+  // Oriente Médio
+  "Gulf Air", "Kuwait Airways", "Jazeera Airways", "flynas", "flyadeal", "Riyadh Air",
+  "Air Arabia", "Wizz Air Abu Dhabi", "SalamAir", "Middle East Airlines", "Royal Jordanian",
+  "Iraqi Airways", "Iran Air", "Mahan Air", "Iran Aseman Airlines", "Qeshm Air",
+  "Syrian Air", "Yemenia", "El Al Israel Airlines", "Israir Airlines", "Arkia Israeli Airlines",
+  "Sun d'Or", "Cyprus Airways", "Fly Baghdad", "Zagros Airlines", "Kish Air",
+  // África
+  "Libyan Airlines", "Afriqiyah Airways", "Nouvelair", "Air Algérie", "Air Arabia Maroc",
+  "Air Cairo", "Nile Air", "Sudan Airways", "Kenya Airways", "Jambojet", "Precision Air",
+  "Air Tanzania", "Uganda Airlines", "RwandAir", "Air Burundi", "Airlink", "FlySafair",
+  "CemAir", "Lift Airline", "Mango Airlines", "Air Namibia", "Air Botswana", "Air Zimbabwe",
+  "Malawian Airlines", "Zambia Airways", "LAM Mozambique Airlines", "TAAG Angola Airlines",
+  "Air Seychelles", "Air Mauritius", "Air Madagascar", "Air Austral", "Air Côte d'Ivoire",
+  "Air Sénégal", "ASKY Airlines", "Air Peace", "Arik Air", "Ibom Air", "Dana Air", "Max Air",
+  "Overland Airways", "United Nigeria Airlines", "Green Africa Airways", "Africa World Airlines",
+  "PassionAir", "Air Sierra Leone", "Camair-Co", "Air Burkina", "Air Mali",
+  "Mauritania Airlines", "Cabo Verde Airlines", "Bestfly", "Congo Airways", "Air Congo",
+  "Equatorial Congo Airlines", "Ceiba Intercontinental", "STP Airways", "Eswatini Air",
+  "Fly Namibia", "Skywise", "Ethiopian Airlines Mozambique", "Fastjet", "Safarilink Aviation",
+  "Air Excel", "Coastal Aviation", "Tropical Air",
+  // Ásia - Leste
+  "Air Busan", "Air Premia", "Air Seoul", "Jeju Air", "Jin Air", "T'way Air", "Eastar Jet",
+  "Aero K", "Peach Aviation", "Skymark Airlines", "StarFlyer", "ZIPAIR", "Air Do", "Solaseed Air",
+  "Spring Airlines Japan", "Fuji Dream Airlines", "IBEX Airlines", "Japan Transocean Air",
+  "Amakusa Airlines", "Ryukyu Air Commuter", "Oriental Air Bridge", "Hokkaido Air System",
+  "Japan Airlines Express", "ANA Wings", "China Airlines", "EVA Air", "STARLUX Airlines",
+  "Tigerair Taiwan", "Mandarin Airlines", "UNI Air", "Air Macau", "Hong Kong Airlines",
+  "HK Express", "Greater Bay Airlines", "Cathay Dragon", "Beijing Capital Airlines",
+  "Tianjin Airlines", "Shandong Airlines", "Juneyao Airlines", "Loong Air", "Lucky Air",
+  "Tibet Airlines", "West Air", "Chengdu Airlines", "Qingdao Airlines", "Okay Airways",
+  "Hebei Airlines", "Guangxi Beibu Gulf Airlines", "Ruili Airlines", "Colorful Guizhou Airlines",
+  "Donghai Airlines", "China Express Airlines", "Air Changan", "9 Air", "Fuzhou Airlines",
+  "Shanghai Airlines", "Air Koryo", "Mongolian Airlines (MIAT)", "Hunnu Air", "Aero Mongolia",
+  "Eznis Airways",
+  // Ásia - Sudeste
+  "Singapore Airlines", "Scoot", "SilkAir", "Jetstar Asia", "Batik Air", "Citilink",
+  "Super Air Jet", "Sriwijaya Air", "NAM Air", "Pelita Air", "Wings Air", "TransNusa",
+  "Thai AirAsia", "Thai Lion Air", "Thai Smile", "Thai Vietjet", "Nok Air", "Bangkok Airways",
+  "AirAsia X", "Thai AirAsia X", "Firefly", "Batik Air Malaysia", "MYAirline",
+  "AirAsia Philippines", "CebGo", "Vietravel Airlines", "Pacific Airlines", "Lao Airlines",
+  "Lao Skyway", "Cambodia Angkor Air", "Cambodia Airways", "Myanmar Airways International",
+  "Air KBZ", "Golden Myanmar Airlines", "Mann Yadanarpon Airlines", "Royal Brunei Airlines",
+  "Indonesia AirAsia", "Susi Air", "Garuda Indonesia Citilink", "Trigana Air", "Lion Air Thailand",
+  "Skippers Aviation", "Air Timor", "Fly Jinnah",
+  // Ásia - Sul
+  "Biman Bangladesh Airlines", "US-Bangla Airlines", "NovoAir", "Air Astra", "Regent Airways",
+  "Nepal Airlines", "Buddha Air", "Yeti Airlines", "Shree Airlines", "Druk Air", "Tashi Air",
+  "Maldivian", "Air India Express", "Akasa Air", "Vistara", "Alliance Air", "Star Air",
+  "Fly91", "FlyBig", "Go First", "AirAsia India", "Jet Airways", "Air Deccan", "TruJet",
+  "IndiGo Airlines", "Airblue", "Serene Air", "AirSial", "SriLankan Airlines Express",
+  // Oceania
+  "Qantas", "QantasLink", "Virgin Australia", "Rex Regional Express", "Bonza", "Tigerair Australia",
+  "Link Airways", "Sharp Airlines", "Air Tahiti", "Air Tahiti Nui", "Aircalin", "Air Vanuatu",
+  "Fiji Airways", "Fiji Link", "Air Niugini", "PNG Air", "Solomon Airlines", "Samoa Airways",
+  "Air Rarotonga", "Air Kiribati", "Nauru Airlines", "Our Airline", "Air Chathams",
+  "Sounds Air", "Originair", "Mount Cook Airline", "Air New Zealand Link", "Palau Pacific Airways",
+  "Hawaiian Airlines Ohana", "Aloha Air Cargo Passenger", "Virgin Samoa", "Airlines PNG",
+  "Pacific Island Aviation", "Air Marshall Islands", "Caroline Islands Air",
+  // Fretamento / outras populares
+  "Wamos Air", "Evelop Airlines", "Privilege Style", "Canaryfly", "Global Air", "Orbest",
+  "Air Italy", "Eurowings Brussels", "Brussels Airlines Connect", "Swiss Global Air Lines",
+  "Alitalia", "Air Berlin", "Monarch Airlines", "Thomas Cook Airlines", "WOW air",
+  "Germania", "Cobalt Air", "Small Planet Airlines", "Primera Air", "Jet Time",
+];
+
+// Une tudo, remove duplicatas, ordena alfabeticamente e mantém "Outra" no fim.
+export const CIAS = [
+  ...[...new Set([...CIAS_ORIGINAIS, ...CIAS_ADICIONAIS])].sort((a, b) =>
+    a.localeCompare(b, 'pt-BR', { sensitivity: 'base' })
+  ),
+  "Outra",
 ];
 
 export const TIPOS_QUARTO = [
@@ -410,8 +681,7 @@ export const TIPOS_CARRO = [
 ];
 
 // ── Validação/limpeza do localStorage ─────────────────────────────────────
-// Aceita tanto o formato novo (`segmentos`) quanto o legado (`trechos` + `carros`),
-// para não apagar dados de usuários que ainda não passaram pela migração.
+// Aceita tanto o formato novo (`segmentos`) quanto o legado (`trechos` + `carros`).
 export const limparLocalStorageCorrompido = () => {
   try {
     const s = localStorage.getItem('gvs_itinerario');
