@@ -405,16 +405,7 @@ const fusoValido = (tz) => {
   try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
 };
 
-const obterTodosOsFusos = () => {
-  let doNavegador = [];
-  try {
-    if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
-      doNavegador = Intl.supportedValuesOf('timeZone');
-    }
-  } catch { /* ignora */ }
-  // União: navegador + lista IANA completa + fusos usados nos aeroportos.
-  return [...new Set([...doNavegador, ...FUSOS_FALLBACK, 'UTC'])].filter(fusoValido);
-};
+const obterTodosOsFusos = () => FUSOS_FALLBACK.filter(fusoValido);
 
 /**
  * Offset UTC (em minutos) de um fuso IANA numa data específica.
@@ -443,15 +434,63 @@ const fmtOffset = (min) => {
   return `UTC${sinal}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
 };
 
-// Lista completa de fusos do mundo, ordenada do mais ocidental ao mais oriental.
+// Normaliza texto para busca: minúsculas, sem acento, sem pontuação.
+export const normalizarBusca = (t) =>
+  String(t || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[_/().,+-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+// Nome do fuso em português fornecido pelo próprio navegador
+// (ex.: Indian/Maldives → "Horário das Maldivas"). Ajuda a achar pelo nome do país/cidade.
+const nomeFusoPt = (tz) => {
+  try {
+    const partes = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, timeZoneName: 'longGeneric' })
+      .formatToParts(new Date());
+    return partes.find((x) => x.type === 'timeZoneName')?.value || '';
+  } catch {
+    return '';
+  }
+};
+
+// Códigos de aeroporto por fuso (para buscar "MLE" e achar Maldivas).
+const AEROPORTOS_POR_FUSO = Object.entries(AIRPORT_TIMEZONES).reduce((acc, [cod, tz]) => {
+  (acc[tz] = acc[tz] || []).push(cod);
+  return acc;
+}, {});
+
+const REGIOES = {
+  Africa: 'África', America: 'Américas', Antarctica: 'Antártida', Arctic: 'Ártico',
+  Asia: 'Ásia', Atlantic: 'Atlântico', Australia: 'Austrália', Europe: 'Europa',
+  Indian: 'Oceano Índico', Pacific: 'Pacífico',
+};
+// "America/Argentina/Buenos_Aires" → "Buenos Aires (Américas)"
+const nomeGenerico = (tz) => {
+  const partes = tz.split('/');
+  if (partes.length < 2) return tz;
+  return `${partes[partes.length - 1].replace(/_/g, ' ')} (${REGIOES[partes[0]] || partes[0]})`;
+};
+
+// Tira emoji/bandeira do início para ordenar alfabeticamente pelo nome.
+const semEmoji = (t) => t.replace(/^[^\p{L}\p{N}]+/u, '');
+
+// Lista completa de fusos do mundo em ORDEM ALFABÉTICA, com campo `busca`
+// (nome, identificador IANA, nome em português e códigos de aeroporto).
 export const TIMEZONES_LIST = obterTodosOsFusos()
   .map((value) => {
     const off = getTimezoneOffsetMinutes(value);
-    const nome = NOMES_AMIGAVEIS[value] || value.replace(/_/g, ' ').replace(/\//g, ' / ');
-    return { value, offset: off, label: `${nome} (${fmtOffset(off)})` };
+    const nome = NOMES_AMIGAVEIS[value] || nomeGenerico(value);
+    const label = `${nome} · ${fmtOffset(off)}`;
+    const busca = normalizarBusca(
+      [nome, value, nomeFusoPt(value), fmtOffset(off), ...(AEROPORTOS_POR_FUSO[value] || [])].join(' ')
+    );
+    return { value, label, busca, ordem: semEmoji(nome) };
   })
-  .sort((a, b) => a.offset - b.offset || a.label.localeCompare(b.label))
-  .map(({ value, label }) => ({ value, label }));
+  .sort((a, b) => a.ordem.localeCompare(b.ordem, 'pt-BR', { sensitivity: 'base' }))
+  .map(({ value, label, busca }) => ({ value, label, busca }));
 
 /**
  * Calcula a duração real de voo considerando fusos horários.

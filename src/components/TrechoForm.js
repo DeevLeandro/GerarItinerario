@@ -1,6 +1,10 @@
 import React, { useMemo } from 'react';
 import LocalizadoresInput from './LocalizadoresInput';
+import SearchSelect from './SearchSelect';
 import { CIAS, TIMEZONES_LIST, AIRPORT_TIMEZONES, calcularDuracaoVooComFuso } from '../utils/helpers';
+
+// Opções preparadas uma vez (fora do componente) para a busca não recalcular a cada render
+const OPCOES_CIAS = CIAS.map((c) => ({ value: c, label: c }));
 
 const TrechoForm = ({ trecho, onChange, onRemove, onDuplicate, idx }) => {
   const u = (field, val) => onChange({ ...trecho, [field]: val });
@@ -31,9 +35,9 @@ const TrechoForm = ({ trecho, onChange, onRemove, onDuplicate, idx }) => {
     return calcularDuracaoVooComFuso(
       trecho.horaSaida, trecho.horaChegada,
       trecho.tzOrigem, trecho.tzDestino,
-      trecho.indicador
+      trecho.indicador, trecho.data
     );
-  }, [trecho.horaSaida, trecho.horaChegada, trecho.tzOrigem, trecho.tzDestino, trecho.indicador]);
+  }, [trecho.horaSaida, trecho.horaChegada, trecho.tzOrigem, trecho.tzDestino, trecho.indicador, trecho.data]);
 
   const temFuso = trecho.tzOrigem || trecho.tzDestino;
 
@@ -85,21 +89,23 @@ const TrechoForm = ({ trecho, onChange, onRemove, onDuplicate, idx }) => {
         <div className="field-group">
           <div className="field-wrap">
             <label>Fuso de Origem</label>
-            <select value={trecho.tzOrigem || ''} onChange={e => u('tzOrigem', e.target.value)}>
-              <option value="">Selecione (opcional)</option>
-              {TIMEZONES_LIST.map(tz => (
-                <option key={tz.value} value={tz.value}>{tz.label}</option>
-              ))}
-            </select>
+            <SearchSelect
+              options={TIMEZONES_LIST}
+              value={trecho.tzOrigem || ''}
+              onChange={v => u('tzOrigem', v)}
+              placeholder="Digite para buscar (ex.: Maldivas, Lisboa, MLE)"
+              emptyLabel="Nenhum (opcional)"
+            />
           </div>
           <div className="field-wrap">
             <label>Fuso de Destino</label>
-            <select value={trecho.tzDestino || ''} onChange={e => u('tzDestino', e.target.value)}>
-              <option value="">Selecione (opcional)</option>
-              {TIMEZONES_LIST.map(tz => (
-                <option key={tz.value} value={tz.value}>{tz.label}</option>
-              ))}
-            </select>
+            <SearchSelect
+              options={TIMEZONES_LIST}
+              value={trecho.tzDestino || ''}
+              onChange={v => u('tzDestino', v)}
+              placeholder="Digite para buscar (ex.: Maldivas, Lisboa, MLE)"
+              emptyLabel="Nenhum (opcional)"
+            />
           </div>
         </div>
         {temFuso && duracaoComFuso && (
@@ -123,10 +129,13 @@ const TrechoForm = ({ trecho, onChange, onRemove, onDuplicate, idx }) => {
         </div>
         <div className="field-wrap">
           <label>Companhia Aérea</label>
-          <select value={trecho.cia} onChange={e => u('cia', e.target.value)}>
-            <option value="">Selecione...</option>
-            {CIAS.map(c => <option key={c}>{c}</option>)}
-          </select>
+          <SearchSelect
+            options={OPCOES_CIAS}
+            value={trecho.cia || ''}
+            onChange={v => u('cia', v)}
+            placeholder="Digite para buscar a companhia"
+            allowCustom
+          />
         </div>
       </div>
       <div className="field-group">

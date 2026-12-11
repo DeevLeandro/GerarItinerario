@@ -8,10 +8,10 @@ const PreviewTrecho = ({ t }) => {
   // Calcula duração com fuso se disponível, senão usa lógica simples
   const duracaoInfo = useMemo(() => {
     if (t.tzOrigem || t.tzDestino) {
-      return calcularDuracaoVooComFuso(t.horaSaida, t.horaChegada, t.tzOrigem, t.tzDestino, t.indicador);
+      return calcularDuracaoVooComFuso(t.horaSaida, t.horaChegada, t.tzOrigem, t.tzDestino, t.indicador, t.data);
     }
     return null;
-  }, [t.horaSaida, t.horaChegada, t.tzOrigem, t.tzDestino, t.indicador]);
+  }, [t.horaSaida, t.horaChegada, t.tzOrigem, t.tzDestino, t.indicador, t.data]);
 
   const duracaoTexto = duracaoInfo?.texto || calcularDuracaoVoo(t.horaSaida, t.horaChegada);
   const temFuso = t.tzOrigem || t.tzDestino;
