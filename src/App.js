@@ -228,8 +228,10 @@ function App() {
       html2canvas: { scale: 2, useCORS: true, logging: false, letterRendering: true, scrollX: 0, scrollY: 0 },
       jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
       pagebreak: {
-        mode: ['avoid-all', 'css', 'legacy'],
-        avoid: ['.prev-trecho', '.prev-trecho-bloco', '.prev-hosp', '.prev-ingresso', '.prev-section', '.prev-cronologia-hosp-item', '.prev-rota', '.prev-localizadores', '.prev-bagagem', '.checklist-preview', '.prev-header', '.prev-footer']
+        // SEM 'avoid-all': ele marcava TODOS os elementos como indivisíveis e empurrava
+        // a seção inteira (Itinerário) para a página 2, deixando a página 1 quase vazia.
+        mode: ['css', 'legacy'],
+        avoid: ['.prev-trecho', '.prev-trecho-bloco', '.prev-hosp', '.prev-ingresso', '.prev-keep-together', '.prev-cronologia-hosp-item', '.prev-rota', '.prev-localizadores', '.prev-bagagem', '.checklist-preview', '.prev-header', '.prev-footer']
       }
     };
     try {
@@ -624,7 +626,7 @@ function App() {
 
             <div className="prev-body">
               {/* DADOS CLIENTE */}
-              <div className="prev-section">
+              <div className="prev-section prev-keep-together">
                 <div className="prev-section-title">Dados do Cliente</div>
                 <div className="prev-cliente-grid">
                   <div className="prev-field">
@@ -649,9 +651,9 @@ function App() {
               {/* ITINERÁRIO CRONOLÓGICO — segue exatamente a ordem definida no formulário */}
               {segmentos.length > 0 && (
                 <div className="prev-section">
-                  <div className="prev-section-title">Itinerário</div>
                   {segmentos.map((seg, i) => (
                     <div key={seg.id} className="prev-trecho-bloco">
+                      {i === 0 && <div className="prev-section-title">Itinerário</div>}
                       {i > 0 && <div className="prev-cronologia-conector" />}
                       <div className="prev-cronologia-voo">
                         {seg.moduloTipo === 'carro' ? <PreviewCarro c={seg} /> : <PreviewTrecho t={seg} />}
@@ -674,8 +676,12 @@ function App() {
               {/* HOSPEDAGENS GLOBAIS */}
               {form.hospedagens.length > 0 && (
                 <div className="prev-section">
-                  <div className="prev-section-title">Hospedagem Avulsa</div>
-                  {form.hospedagens.map(h => <PreviewHospedagem key={h.id} h={h} />)}
+                  {form.hospedagens.map((h, i) => i === 0 ? (
+                    <div key={h.id} className="prev-keep-together">
+                      <div className="prev-section-title">Hospedagem Avulsa</div>
+                      <PreviewHospedagem h={h} />
+                    </div>
+                  ) : <PreviewHospedagem key={h.id} h={h} />)}
                 </div>
               )}
 
@@ -689,13 +695,17 @@ function App() {
               {/* INGRESSOS */}
               {form.ingressos.length > 0 && (
                 <div className="prev-section">
-                  <div className="prev-section-title">Ingressos e Passeios</div>
-                  {form.ingressos.map(i => <PreviewIngresso key={i.id} i={i} />)}
+                  {form.ingressos.map((ing, idx) => idx === 0 ? (
+                    <div key={ing.id} className="prev-keep-together">
+                      <div className="prev-section-title">Ingressos e Passeios</div>
+                      <PreviewIngresso i={ing} />
+                    </div>
+                  ) : <PreviewIngresso key={ing.id} i={ing} />)}
                 </div>
               )}
 
               {/* CHECKLIST */}
-              <div className="prev-section">
+              <div className="prev-section prev-keep-together">
                 <div className="prev-section-title">✓ Checklist de Viagem</div>
                 <div className="checklist-preview">
                   {[['passaporte','Passaporte'],['visto','Visto'],['vacinas','Vacinas em dia'],['seguro','Seguro viagem'],['checkinRealizado','Check-in realizado']].map(([key, label]) => (
@@ -707,7 +717,7 @@ function App() {
               </div>
 
               {form.notasGerais?.observacoes && (
-                <div className="prev-section">
+                <div className="prev-section prev-keep-together">
                   <div className="prev-section-title">📝 Observações Gerais</div>
                   <div className="prev-obs-text">{form.notasGerais.observacoes}</div>
                 </div>

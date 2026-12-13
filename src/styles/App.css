@@ -1288,7 +1288,7 @@ body {
 .prev-trecho-bloco,
 .prev-hosp,
 .prev-ingresso,
-.prev-section,
+.prev-keep-together,
 .prev-cronologia-hosp-item,
 .prev-cronologia-hosps,
 .prev-rota,
@@ -1311,11 +1311,9 @@ body {
   page-break-inside: avoid;
 }
 
-/* Seções completas: tentar manter juntas; se não couber, quebrar ANTES */
-.prev-section {
-  break-inside: avoid;
-  page-break-inside: avoid;
-}
+/* .prev-section NÃO é mais indivisível: seções longas (Itinerário) precisam
+   fluir de uma página para a outra. Só os itens internos (cada trecho/hotel)
+   e as seções pequenas (.prev-keep-together) ficam inteiros. */
 
 /* Itens internos do preview de hospedagem */
 .prev-hosp-header,
